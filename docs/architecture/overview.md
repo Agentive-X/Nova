@@ -4,9 +4,11 @@
 
 Target architecture brief, not an implementation or compliance assertion. Keep this document synchronized with the actual deployment and approved product scope.
 
-## Current repository evidence
+## Current implementation
 
-The repository README describes a product starter and states that application source code is not included.
+The local MVP has a React/TypeScript browser UI under `apps/web` and a FastAPI service under `services/api`. The UI sends a bounded question and user-entered source excerpts to `POST /api/v1/briefs`. The API validates the input, counts distinct case-insensitive query terms per excerpt, and returns all supplied excerpts in stable descending overlap order with source IDs, citation URLs, and the overlap count shown in the UI.
+
+The API does not perform outbound requests, search, model inference, authentication, or persistence. It listens on loopback in the documented local command. CORS is restricted to the local Vite development origins. This is a development boundary, not a production security architecture.
 
 ## Target service boundary
 
@@ -24,6 +26,8 @@ This product owns its domain workflow, API/UI, data model, evaluations, and prod
 ## Product-specific data and controls
 
 Research prompts, uploaded private documents, source excerpts, and generated reports. Keep private customer documents separate from public-source retrieval and from other tenants.
+
+The MVP keeps inputs only in browser process memory and the API request/response lifecycle. It rejects non-HTTPS citation URLs, URL credentials, unknown request fields, excessive source counts, and oversized text. URLs are citations only and are never fetched; HTTPS format does not establish that a source is authentic or safe.
 
 ## Dependencies and failure behavior
 

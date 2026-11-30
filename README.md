@@ -1,32 +1,59 @@
 # Nova
 
-![Nova logo](https://www.agentivex.online/agent-logos/nova.png)
+Nova is an AgentiveX research assistant. This first MVP is a local, source-grounded evidence brief builder: users provide a research question and source excerpts, and Nova returns exact, citation-linked sentences selected by simple query-term overlap.
 
-**Research Agent by [AgentiveX](https://www.agentivex.online/)**
+## MVP boundary
 
-Reads widely, cross-checks claims, and turns market, competitor, and academic research into clear briefs with every source cited.
+- Sources and excerpts are entered by the user; Nova does not crawl URLs or call a search provider.
+- No LLM is connected. Nova does not synthesize conclusions, assign confidence, or verify source claims.
+- Data stays in browser memory and the local API process; there is no login, database, or persistence.
+- Use synthetic/public material only. This local MVP is not production-ready and must not receive confidential or personal data.
 
-## What Nova does
+## Repository structure
 
-- Researches markets, competitors, and academic topics
-- Cross-checks claims and cites sources
-- Produces clear executive briefs
+```text
+apps/web/                 React + TypeScript + Vite UI
+services/api/             FastAPI source-grounded evidence API
+services/api/tests/       API validation and behavior tests
+docs/                     Product, architecture, security, and operations docs
+.github/workflows/ci.yml  API tests and web typecheck/build
+```
 
-[Meet Nova](https://www.agentivex.online/agents/nova)
+## Local development
 
-## About this repository
+Requirements: Node.js 22+ and Python 3.11+.
 
-This starter repository contains product information for Nova. Application source code is not included in this initial setup.
+Create a Python virtual environment and install the pinned API/test dependencies:
 
-## Support
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r services\api\requirements.txt
+```
 
-For help, visit [saadmaz.com/contact](https://saadmaz.com/contact) or email [hello@saadmaz.com](mailto:hello@saadmaz.com).
+Start the API in one terminal:
 
-## License
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn services.api.app.main:app --reload --host 127.0.0.1 --port 8000
+```
 
-No license file is included at this time.
+Install and start the web app in another terminal:
 
-## Engineering documentation
+```powershell
+npm ci --prefix apps\web
+npm run dev --prefix apps\web
+```
+
+Open the local Vite URL printed in the terminal. The API listens only on loopback.
+
+## Checks
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest services\api\tests
+npm ci --prefix apps\web
+npm run build --prefix apps\web
+```
+
+## Documentation
 
 - [Product overview](docs/product/overview.md)
 - [Architecture](docs/architecture/overview.md)
