@@ -4,15 +4,29 @@
 
 This working product brief is based on the public product page reviewed on 2026-11-30. It describes intended behavior, not proof of implementation or production readiness. See https://www.agentivex.online/agents/nova.
 
+## MVP implementation status
+
+The current local MVP accepts a research question and up to 20 user-provided sources with excerpts. It returns each excerpt unchanged, ordered by count of distinct query terms found in the excerpt, with a source label and the user-provided HTTPS URL. The overlap count is a simple ordering aid, not a relevance or confidence score.
+
+The MVP does not search the web, fetch or verify URLs, synthesize conclusions, store data, authenticate users, or use an AI/model provider. Inputs are held in browser memory and the local API process. The MVP is for local evaluation with public or synthetic material only; it is not production-ready.
+
 ## Users and outcome
 
 Research assistant that produces market, competitor, and academic briefs by reading broadly, cross-checking evidence, and citing claims.
 
-## Primary workflows
+## Target primary workflows
 
 - Define a research question, scope, sources, and deadline.
 - Gather permitted public sources and customer-selected documents.
 - Return an executive brief with claim-level references, confidence, conflicts, and follow-up questions.
+
+## MVP workflow
+
+1. Enter a question and one or more titles, HTTPS citation URLs, and excerpts.
+2. Review exact excerpts ordered by basic query-term overlap.
+3. Use the citation links to independently consult sources.
+
+This MVP does not provide the target workflow's research, cross-checking, confidence, conflict detection, or executive conclusions.
 
 ## Guardrails and non-goals
 

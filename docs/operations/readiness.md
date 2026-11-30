@@ -2,7 +2,7 @@
 
 ## Current status
 
-No application runtime, deployment, or operational controls are present in this starter repository; production readiness is not established.
+Nova has a local development UI and API with focused tests and CI. There is no deployment configuration, authentication, persistence, observability, production support model, or production readiness assessment. The MVP must only be run on loopback with public or synthetic content.
 
 ## Before any production launch
 
@@ -16,7 +16,7 @@ No application runtime, deployment, or operational controls are present in this 
 
 ## Runbook links
 
-No product runbook exists yet; source-capture and incident-response procedures are phase gates.
+No production runbook exists. Local setup and checks are documented in the repository [README](../../README.md); source-capture and incident-response procedures remain phase gates.
 
 ## Release status
 

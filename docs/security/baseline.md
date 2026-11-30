@@ -20,6 +20,13 @@ This baseline is a set of required design goals, not evidence that controls are 
 
 Hallucinated or misattributed citations, stale sources, source licensing, prompt injection in retrieved pages, and accidental exposure of private documents. Validate links and evidence coverage.
 
+## MVP controls and limitations
+
+- The API accepts only bounded text and HTTPS citation URLs, rejects embedded URL credentials and undeclared fields, and caps each request to 20 sources and 100,000 combined characters.
+- Source URLs are displayed as citations and are never fetched. The URL check is input hygiene, not source validation.
+- The MVP has no authentication or persistence. Run it on loopback only and use public or synthetic content; do not expose the API to a network or submit confidential/personal data.
+- The excerpt overlap ordering is not semantic relevance assessment, source verification, or a confidence score. No model or search provider is connected.
+
 ## Compliance boundary
 
 Assess legal obligations from actual data, customer relationship, compensation, workflow, and jurisdiction. Do not rely on product disclaimers alone. No HIPAA, GLBA/FTC Safeguards, securities, tax, legal-practice, or other compliance claim is made by this document.
