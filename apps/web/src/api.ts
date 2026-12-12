@@ -1,4 +1,4 @@
-import type { BriefResponse, SourceInput } from "./types";
+import type { BriefResponse, ClaimCheckResponse, SourceInput } from "./types";
 
 const API_BASE_URL = "http://127.0.0.1:8000";
 
@@ -66,4 +66,17 @@ export async function createBrief(
   }
 
   return payload;
+}
+
+export async function checkClaims(claims: string[], sources: SourceInput[]): Promise<ClaimCheckResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/claim-checks`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ claims, sources }),
+  });
+  const payload: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(getErrorMessage(payload));
+  }
+  return payload as ClaimCheckResponse;
 }

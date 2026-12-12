@@ -294,3 +294,8 @@ textarea::placeholder {
     flex-direction: column;
   }
 }
+.claims-panel { margin-top: 32px; }
+.claims-panel textarea { width: 100%; }
+.claims-panel blockquote { margin: 6px 0 12px; padding-left: 12px; border-left: 3px solid currentColor; }
+.claim-conflict strong { color: #b42318; }
+.claim-supported strong { color: #067647; }

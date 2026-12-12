@@ -8,6 +8,8 @@ This working product brief is based on the public product page reviewed on 2026-
 
 The current local MVP accepts a research question and up to 20 user-provided sources with excerpts. It returns each excerpt unchanged, ordered by count of distinct query terms found in the excerpt, with a source label and the user-provided HTTPS URL. The overlap count is a simple ordering aid, not a relevance or confidence score.
 
+It also checks up to 20 claims against the same excerpts (`POST /api/v1/claim-checks`), quoting the closest source sentence and labeling each claim supported, partial, conflict (numbers disagree), or not found. Matching is lexical, not semantic. See [HANDOFF](../HANDOFF.md).
+
 The MVP does not search the web, fetch or verify URLs, synthesize conclusions, store data, authenticate users, or use an AI/model provider. Inputs are held in browser memory and the local API process. The MVP is for local evaluation with public or synthetic material only; it is not production-ready.
 
 ## Users and outcome
@@ -24,9 +26,10 @@ Research assistant that produces market, competitor, and academic briefs by read
 
 1. Enter a question and one or more titles, HTTPS citation URLs, and excerpts.
 2. Review exact excerpts ordered by basic query-term overlap.
-3. Use the citation links to independently consult sources.
+3. Optionally enter claims and review each status with its quoted source sentence.
+4. Use the citation links to independently consult sources.
 
-This MVP does not provide the target workflow's research, cross-checking, confidence, conflict detection, or executive conclusions.
+This MVP does not provide the target workflow's research, semantic cross-checking, confidence, conflict detection, or executive conclusions.
 
 ## Guardrails and non-goals
 

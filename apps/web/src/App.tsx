@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { createBrief } from "./api";
+import { ClaimCheckPanel } from "./ClaimCheckPanel";
 import type { BriefResponse, SourceInput } from "./types";
 
 interface SourceDraft extends SourceInput {
@@ -233,6 +234,7 @@ export default function App() {
           </ul>
         </section>
       )}
+      <ClaimCheckPanel sources={sources.map(({ title, url, excerpt }) => ({ title, url, excerpt }))} />
     </main>
   );
 }
