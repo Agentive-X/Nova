@@ -7,6 +7,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from .claims import SourceText, check_claim
+
 MAX_SOURCES = 20
 MAX_REQUEST_CHARACTERS = 100_000
 LIMITATIONS = [
@@ -102,8 +104,8 @@ class BriefResponse(BaseModel):
 
 app = FastAPI(
     title="Nova Research API",
-    version="0.1.0",
-    description="Local-only API for ordering user-provided research excerpts.",
+    version="0.2.0",
+    description="Local-only API for ordering user-provided research excerpts and checking claims against them.",
 )
 
 app.add_middleware(
@@ -148,4 +150,78 @@ def create_brief(request: BriefRequest) -> BriefResponse:
         generated_at=datetime.now(UTC),
         evidence=evidence,
         limitations=LIMITATIONS,
+    )
+
+
+CLAIM_CHECK_LIMITATIONS = [
+    "Claims were compared only with the excerpts supplied; Nova did not fetch or verify the sources.",
+    "Matching uses shared key terms and exact numbers, not meaning. 'Supported' means a sentence states similar words, not that the claim is true.",
+    "Paraphrased support can appear as 'partial' or 'not found'; read the quoted sentence before relying on a status.",
+]
+
+
+class ClaimCheckRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    claims: list[str] = Field(min_length=1, max_length=20)
+    sources: list[SourceInput] = Field(min_length=1, max_length=MAX_SOURCES)
+
+    @field_validator("claims")
+    @classmethod
+    def claims_must_be_bounded(cls, value: list[str]) -> list[str]:
+        cleaned = [claim.strip() for claim in value]
+        if any(not 8 <= len(claim) <= 500 for claim in cleaned):
+            raise ValueError("Each claim must be 8 to 500 characters.")
+        return cleaned
+
+    @model_validator(mode="after")
+    def request_must_be_bounded(self) -> "ClaimCheckRequest":
+        total = sum(map(len, self.claims)) + sum(len(s.title) + len(s.url) + len(s.excerpt) for s in self.sources)
+        if total > MAX_REQUEST_CHARACTERS:
+            raise ValueError(f"Combined claims and source text must not exceed {MAX_REQUEST_CHARACTERS} characters.")
+        return self
+
+
+class ClaimEvidence(BaseModel):
+    source_id: str
+    source_title: str
+    source_url: str
+    sentence: str
+    term_coverage: float
+
+
+class ClaimCheck(BaseModel):
+    claim: str
+    status: str
+    explanation: str
+    best_match: ClaimEvidence | None
+
+
+class ClaimCheckResponse(BaseModel):
+    id: str
+    generated_at: datetime
+    checks: list[ClaimCheck]
+    limitations: list[str]
+
+
+@app.post("/api/v1/claim-checks", response_model=ClaimCheckResponse)
+def create_claim_checks(request: ClaimCheckRequest) -> ClaimCheckResponse:
+    sources = [
+        SourceText(f"S{index}", source.title, source.url, source.excerpt)
+        for index, source in enumerate(request.sources, start=1)
+    ]
+    checks = []
+    for claim in request.claims:
+        result = check_claim(claim, sources)
+        match = result.best_match
+        checks.append(
+            ClaimCheck(
+                claim=result.claim,
+                status=result.status,
+                explanation=result.explanation,
+                best_match=ClaimEvidence(**match.__dict__) if match else None,
+            )
+        )
+    return ClaimCheckResponse(
+        id=str(uuid4()), generated_at=datetime.now(UTC), checks=checks, limitations=CLAIM_CHECK_LIMITATIONS
     )

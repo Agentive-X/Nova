@@ -2,6 +2,8 @@
 
 Nova is an AgentiveX research assistant. This first MVP is a local, source-grounded evidence brief builder: users provide a research question and source excerpts, and Nova returns exact, citation-linked sentences selected by simple query-term overlap.
 
+See [docs/HANDOFF.md](docs/HANDOFF.md) for the current plan and status, including claim checking (`POST /api/v1/claim-checks`).
+
 ## MVP boundary
 
 - Sources and excerpts are entered by the user; Nova does not crawl URLs or call a search provider.
